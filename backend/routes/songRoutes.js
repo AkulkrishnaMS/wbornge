@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Song = require('../models/Song');
 const { fetchLyricsWithFallback } = require('../utils/lyricsAPI');
+const { getSongReferences } = require('../utils/multiLanguageLyrics');
 
 // Get all songs
 router.get('/', async (req, res) => {
@@ -112,15 +113,39 @@ router.post('/fetch-lyrics', async (req, res) => {
         lineCount: result.lyrics.length
       });
     } else {
+      // If all APIs fail, provide helpful search links
+      const references = await getSongReferences(artist, title);
       res.status(404).json({
         success: false,
-        message: result.message || 'Lyrics not found'
+        message: 'Lyrics not found in available APIs. Try these search links or enter lyrics manually:',
+        references: references.references
       });
     }
   } catch (error) {
     res.status(500).json({ 
       success: false,
       message: 'Error fetching lyrics',
+      error: error.message 
+    });
+  }
+});
+
+// Get search references for manual lyrics finding
+router.post('/get-references', async (req, res) => {
+  try {
+    const { artist, title } = req.body;
+
+    if (!artist || !title) {
+      return res.status(400).json({ 
+        message: 'Artist and title are required' 
+      });
+    }
+
+    const references = await getSongReferences(artist, title);
+    res.json(references);
+  } catch (error) {
+    res.status(500).json({ 
+      message: 'Error generating references',
       error: error.message 
     });
   }

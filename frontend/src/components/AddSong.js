@@ -17,6 +17,7 @@ function AddSong() {
   const [fetchingLyrics, setFetchingLyrics] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [searchReferences, setSearchReferences] = useState(null);
 
   const handleChange = (e) => {
     setFormData({
@@ -34,6 +35,7 @@ function AddSong() {
     setFetchingLyrics(true);
     setError('');
     setSuccess('');
+    setSearchReferences(null);
 
     try {
       const response = await axios.post('/api/songs/fetch-lyrics', {
@@ -50,10 +52,29 @@ function AddSong() {
         setSuccess(`Lyrics fetched successfully! (${response.data.lineCount} lines)`);
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message || 
-        'Failed to fetch lyrics. You can enter them manually.'
-      );
+      if (err.response?.data?.references) {
+        // Show search links if API couldn't find lyrics
+        setSearchReferences(err.response.data.references);
+        setError('Lyrics not found in APIs. Use the links below to find and copy lyrics manually:');
+      } else {
+        setError(
+          err.response?.data?.message || 
+          'Failed to fetch lyrics. You can enter them manually or use the search links below.'
+        );
+      }
+      
+      // Always try to get reference links
+      try {
+        const refResponse = await axios.post('/api/songs/get-references', {
+          artist: formData.artist,
+          title: formData.title
+        });
+        if (refResponse.data.references) {
+          setSearchReferences(refResponse.data.references);
+        }
+      } catch (refErr) {
+        console.error('Failed to get references:', refErr);
+      }
     } finally {
       setFetchingLyrics(false);
     }
@@ -154,6 +175,46 @@ function AddSong() {
             {fetchingLyrics ? '🔄 Fetching...' : '🎵 Fetch Lyrics from API'}
           </button>
           <small>Or enter lyrics manually below</small>
+          
+          {searchReferences && (
+            <div className="search-references">
+              <p><strong>🔍 Find lyrics manually from these sources:</strong></p>
+              <small className="lang-support">✅ Supports Kannada, Hindi, Tamil, Telugu & all languages!</small>
+              <div className="reference-links">
+                {searchReferences.lyricsbull && (
+                  <a href={searchReferences.lyricsbull} target="_blank" rel="noopener noreferrer" className="ref-link kannada">
+                    🎵 LyricsBull (Kannada)
+                  </a>
+                )}
+                {searchReferences.lyricsraag && (
+                  <a href={searchReferences.lyricsraag} target="_blank" rel="noopener noreferrer" className="ref-link kannada">
+                    📝 LyricsRaag (Regional)
+                  </a>
+                )}
+                {searchReferences.genius && (
+                  <a href={searchReferences.genius} target="_blank" rel="noopener noreferrer" className="ref-link">
+                    🌟 Genius
+                  </a>
+                )}
+                {searchReferences.musixmatch && (
+                  <a href={searchReferences.musixmatch} target="_blank" rel="noopener noreferrer" className="ref-link">
+                    🎤 Musixmatch
+                  </a>
+                )}
+                {searchReferences.hinditracks && (
+                  <a href={searchReferences.hinditracks} target="_blank" rel="noopener noreferrer" className="ref-link kannada">
+                    🎬 HindiTracks (Indian)
+                  </a>
+                )}
+                {searchReferences.google && (
+                  <a href={searchReferences.google} target="_blank" rel="noopener noreferrer" className="ref-link google">
+                    🔍 Google Search
+                  </a>
+                )}
+              </div>
+              <small className="instructions">📋 Click any link → Find your song → Copy lyrics → Paste below ⬇️</small>
+            </div>
+          )}
         </div>
 
         <div className="form-group">
