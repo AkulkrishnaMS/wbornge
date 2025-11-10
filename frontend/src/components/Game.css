@@ -1,0 +1,284 @@
+.game-container {
+  max-width: 900px;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.song-info {
+  text-align: center;
+  flex: 1;
+}
+
+.song-info h2 {
+  color: #667eea;
+  margin-bottom: 5px;
+}
+
+.song-info p {
+  color: #666;
+  font-style: italic;
+}
+
+.game-stats {
+  background: #f0f0f0;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.instructions {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 1.1rem;
+}
+
+.instructions small {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.lyrics-container {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecf5 100%);
+  padding: 25px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  min-height: 300px;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.lyric-line {
+  background: linear-gradient(135deg, #ffffff 0%, #fafbff 100%);
+  padding: 18px 25px;
+  margin: 12px 0;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  cursor: grab;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  border: 2px solid transparent;
+}
+
+.lyric-line:active {
+  cursor: grabbing;
+}
+
+.lyric-line:hover {
+  box-shadow: 0 6px 15px rgba(102, 126, 234, 0.2);
+  transform: translateX(8px);
+  background: linear-gradient(135deg, #f8f9ff 0%, #eef1ff 100%);
+  border-color: #667eea;
+}
+
+.lyric-line.dragging {
+  opacity: 0.5;
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+  transform: scale(1.03) rotate(2deg);
+  background: linear-gradient(135deg, #e3e6ff 0%, #d1d5ff 100%);
+  border-color: #667eea;
+}
+
+.drag-handle {
+  color: #a0aec0;
+  font-size: 1.4rem;
+  margin-right: 15px;
+  cursor: grab;
+  user-select: none;
+  transition: color 0.3s;
+}
+
+.lyric-line:hover .drag-handle {
+  color: #667eea;
+}
+
+.lyric-line:active .drag-handle {
+  cursor: grabbing;
+  color: #764ba2;
+}
+
+.line-number {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  font-size: 0.95rem;
+}
+
+.line-text {
+  flex: 1;
+  font-size: 1.1rem;
+  color: #2d3748;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.game-actions {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.result-container {
+  text-align: center;
+}
+
+.result-message {
+  padding: 40px;
+  border-radius: 15px;
+  margin-bottom: 30px;
+}
+
+.result-message.correct {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  color: white;
+}
+
+.result-message.incorrect {
+  background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+  color: white;
+}
+
+.result-message h2 {
+  margin-bottom: 20px;
+  font-size: 2rem;
+}
+
+.result-message p {
+  font-size: 1.2rem;
+  margin: 10px 0;
+}
+
+.name-input-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 30px 0;
+}
+
+.name-input {
+  padding: 12px 20px;
+  font-size: 1rem;
+  border: 2px solid #667eea;
+  border-radius: 25px;
+  width: 300px;
+  outline: none;
+}
+
+.name-input:focus {
+  border-color: #764ba2;
+  box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+}
+
+.correct-lyrics {
+  background: #f8f9fa;
+  padding: 30px;
+  border-radius: 15px;
+  margin: 30px 0;
+  text-align: left;
+}
+
+.correct-lyrics h3 {
+  color: #667eea;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.correct-line {
+  background: white;
+  padding: 15px 20px;
+  margin: 10px 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.correct-line.correct-position {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  border: 2px solid #28a745;
+}
+
+.correct-line.wrong-position {
+  background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+  border: 2px solid #dc3545;
+}
+
+.checkmark {
+  margin-left: auto;
+  color: #28a745;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.line-selector {
+  text-align: center;
+  padding: 40px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecf5 100%);
+  border-radius: 20px;
+  margin: 30px 0;
+}
+
+.line-selector h3 {
+  color: #2d3748;
+  font-size: 1.8rem;
+  margin-bottom: 15px;
+}
+
+.total-lines-info {
+  color: #667eea;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.line-selector p {
+  color: #718096;
+  font-size: 1rem;
+  margin-bottom: 30px;
+  font-style: italic;
+}
+
+.line-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.line-option-btn {
+  min-width: 150px;
+  font-size: 1.1rem;
+  padding: 15px 30px;
+}
+
+.music-links {
+  margin: 30px 0;
+}
+
+.music-links a {
+  margin: 0 10px;
+}

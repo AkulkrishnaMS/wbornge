@@ -1,0 +1,224 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import './AddSong.css';
+
+function AddSong() {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    title: '',
+    artist: '',
+    lyrics: '',
+    youtubeUrl: '',
+    spotifyUrl: '',
+    difficulty: 'medium'
+  });
+  const [loading, setLoading] = useState(false);
+  const [fetchingLyrics, setFetchingLyrics] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleFetchLyrics = async () => {
+    if (!formData.artist || !formData.title) {
+      setError('Please enter artist and title first');
+      return;
+    }
+
+    setFetchingLyrics(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await axios.post('/api/songs/fetch-lyrics', {
+        artist: formData.artist,
+        title: formData.title
+      });
+
+      if (response.data.success) {
+        // Join lyrics array back into text with newlines
+        setFormData({
+          ...formData,
+          lyrics: response.data.lyrics.join('\n')
+        });
+        setSuccess(`Lyrics fetched successfully! (${response.data.lineCount} lines)`);
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message || 
+        'Failed to fetch lyrics. You can enter them manually.'
+      );
+    } finally {
+      setFetchingLyrics(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!formData.title || !formData.artist || !formData.lyrics) {
+      setError('Please fill in all required fields');
+      return;
+    }
+
+    // Split lyrics by lines - keep all non-empty lines
+    const lyricsArray = formData.lyrics
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
+
+    if (lyricsArray.length < 3) {
+      setError('Please enter at least 3 lines of lyrics');
+      return;
+    }
+
+    console.log('Submitting lyrics:', lyricsArray.length, 'lines');
+    setLoading(true);
+
+    try {
+      const response = await axios.post('/api/songs', {
+        title: formData.title,
+        artist: formData.artist,
+        lyrics: lyricsArray,
+        youtubeUrl: formData.youtubeUrl,
+        spotifyUrl: formData.spotifyUrl,
+        difficulty: formData.difficulty
+      });
+
+      console.log('Song saved:', response.data);
+      setSuccess(`Song added successfully with ${lyricsArray.length} lines!`);
+      setTimeout(() => {
+        navigate('/');
+      }, 2000);
+    } catch (err) {
+      console.error('Error saving song:', err);
+      setError('Failed to add song. Please try again.');
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="container add-song-container">
+      <div className="header">
+        <h1>Add New Song</h1>
+        <p>Add a song with lyrics for the game</p>
+      </div>
+
+      <button className="btn btn-secondary" onClick={() => navigate('/')}>
+        ← Back to Home
+      </button>
+
+      {error && <div className="error">{error}</div>}
+      {success && <div className="success">{success}</div>}
+
+      <form onSubmit={handleSubmit} className="add-song-form">
+        <div className="form-group">
+          <label>Song Title *</label>
+          <input
+            type="text"
+            name="title"
+            value={formData.title}
+            onChange={handleChange}
+            placeholder="Enter song title"
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Artist *</label>
+          <input
+            type="text"
+            name="artist"
+            value={formData.artist}
+            onChange={handleChange}
+            placeholder="Enter artist name"
+            required
+          />
+        </div>
+
+        <div className="fetch-lyrics-section">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleFetchLyrics}
+            disabled={fetchingLyrics || !formData.artist || !formData.title}
+          >
+            {fetchingLyrics ? '🔄 Fetching...' : '🎵 Fetch Lyrics from API'}
+          </button>
+          <small>Or enter lyrics manually below</small>
+        </div>
+
+        <div className="form-group">
+          <label>Lyrics * (one line per row)</label>
+          <textarea
+            name="lyrics"
+            value={formData.lyrics}
+            onChange={handleChange}
+            placeholder="Enter lyrics, one line per row&#10;Example:&#10;First line of the song&#10;Second line of the song&#10;Third line of the song"
+            rows="10"
+            required
+          />
+          <small>Enter each line of lyrics on a new line (minimum 3 lines)</small>
+        </div>
+
+        <div className="form-group">
+          <label>Difficulty</label>
+          <select
+            name="difficulty"
+            value={formData.difficulty}
+            onChange={handleChange}
+          >
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label>YouTube URL (optional)</label>
+          <input
+            type="url"
+            name="youtubeUrl"
+            value={formData.youtubeUrl}
+            onChange={handleChange}
+            placeholder="https://www.youtube.com/watch?v=..."
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Spotify URL (optional)</label>
+          <input
+            type="url"
+            name="spotifyUrl"
+            value={formData.spotifyUrl}
+            onChange={handleChange}
+            placeholder="https://open.spotify.com/track/..."
+          />
+        </div>
+
+        <div className="form-actions">
+          <button type="submit" className="btn btn-primary" disabled={loading}>
+            {loading ? 'Adding...' : '✓ Add Song'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigate('/')}
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default AddSong;

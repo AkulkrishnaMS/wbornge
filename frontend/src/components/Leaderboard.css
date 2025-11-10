@@ -1,0 +1,110 @@
+.leaderboard-container {
+  max-width: 1200px;
+}
+
+.no-scores {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+  font-size: 1.2rem;
+}
+
+.leaderboard-table {
+  margin-top: 30px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+thead th {
+  padding: 20px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+tbody tr:hover {
+  background: #f8f9fa;
+  transform: scale(1.01);
+}
+
+tbody td {
+  padding: 15px 20px;
+}
+
+.rank {
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.top-1 {
+  background: linear-gradient(90deg, #ffd70033 0%, transparent 100%);
+}
+
+.top-2 {
+  background: linear-gradient(90deg, #c0c0c033 0%, transparent 100%);
+}
+
+.top-3 {
+  background: linear-gradient(90deg, #cd7f3233 0%, transparent 100%);
+}
+
+.player-name {
+  font-weight: 600;
+  color: #333;
+}
+
+.song-info {
+  max-width: 250px;
+}
+
+.song-title {
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 3px;
+}
+
+.song-artist {
+  font-size: 0.9rem;
+  color: #666;
+  font-style: italic;
+}
+
+.score {
+  font-weight: 700;
+  color: #11998e;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .leaderboard-table {
+    font-size: 0.9rem;
+  }
+
+  thead th,
+  tbody td {
+    padding: 10px;
+  }
+
+  .song-info {
+    max-width: 150px;
+  }
+}
