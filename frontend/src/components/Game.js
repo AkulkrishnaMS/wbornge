@@ -46,14 +46,10 @@ function Game() {
       
       // Use all shuffled lyrics returned (they are already the first N lines)
       const lyricsToUse = response.data.shuffledLyrics;
-      
-      // Ensure no duplicates
-      const uniqueLyrics = lyricsToUse.filter(
-        (line, index, self) => self.indexOf(line) === index
-      );
-      
-      console.log(`Playing with first ${lineCount} lines of the song (${uniqueLyrics.length} lines after deduplication)`);
-      setShuffledLyrics(uniqueLyrics);
+
+      // Preserve duplicates: do not deduplicate lines here. Songs may have repeating lines that must be arranged independently.
+      console.log(`Playing with first ${lineCount} lines of the song (${lyricsToUse.length} lines)`);
+      setShuffledLyrics(lyricsToUse);
     } catch (err) {
       setError('Failed to load lyrics. Please try again.');
     }
@@ -77,14 +73,6 @@ function Game() {
     items.splice(draggedItem, 1);
     // Insert at new position
     items.splice(index, 0, draggedItemContent);
-    
-    // Verify no duplicates (safety check)
-    const uniqueItems = [...new Set(items)];
-    if (uniqueItems.length !== items.length) {
-      console.error('Duplicate detected! Reverting...');
-      return;
-    }
-    
     setShuffledLyrics(items);
     setDraggedItem(null);
   };

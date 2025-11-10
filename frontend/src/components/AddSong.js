@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import './AddSong.css';
 
@@ -18,6 +18,8 @@ function AddSong() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [searchReferences, setSearchReferences] = useState(null);
+  const { id: songId } = useParams();
+  const [isEditMode, setIsEditMode] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -90,11 +92,37 @@ function AddSong() {
       return;
     }
 
-    // Split lyrics by lines - keep all non-empty lines
-    const lyricsArray = formData.lyrics
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line.length > 0);
+    // Sanitize and split lyrics into array
+    const sanitizeLyrics = (text) => {
+      if (!text) return [];
+
+      // Remove HTML tags
+      let cleaned = text.replace(/<[^>]+>/g, '');
+      // Remove timestamps like [00:12] or (00:12)
+      cleaned = cleaned.replace(/\[?\(?\d{1,2}:\d{2}\)?\]?/g, '');
+      // Normalize CRLF to LF
+      cleaned = cleaned.replace(/\r\n?/g, '\n');
+
+      const lines = cleaned
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0)
+        .filter(l => {
+          // remove stage directions like [Chorus], (Instrumental), VERSE 1, etc.
+          if (/^\[.*\]$/.test(l) || /^\(.*\)$/.test(l)) return false;
+          if (/^(verse|chorus|intro|outro|bridge|repeat|instrumental|solo|hook|pre-?chorus|refrain)\b\s*\d*/i.test(l)) return false;
+          // remove lines that are just punctuation or numbers
+          if (/^[^a-zA-Z0-9]+$/.test(l)) return false;
+          return true;
+        })
+        // strip remaining unwanted surrounding punctuation
+        .map(l => l.replace(/^["'\-–—\s]+|["'\-–—\s]+$/g, ''))
+        .filter(l => l.length > 0);
+
+      return lines;
+    };
+
+    const lyricsArray = sanitizeLyrics(formData.lyrics);
 
     if (lyricsArray.length < 3) {
       setError('Please enter at least 3 lines of lyrics');
@@ -105,26 +133,64 @@ function AddSong() {
     setLoading(true);
 
     try {
-      const response = await axios.post('/api/songs', {
-        title: formData.title,
-        artist: formData.artist,
-        lyrics: lyricsArray,
-        youtubeUrl: formData.youtubeUrl,
-        spotifyUrl: formData.spotifyUrl,
-        difficulty: formData.difficulty
-      });
+      let response;
+      if (isEditMode && songId) {
+        response = await axios.put(`/api/songs/${songId}`, {
+          title: formData.title,
+          artist: formData.artist,
+          lyrics: lyricsArray,
+          youtubeUrl: formData.youtubeUrl,
+          spotifyUrl: formData.spotifyUrl,
+          difficulty: formData.difficulty
+        });
+        setSuccess(`Song updated successfully with ${lyricsArray.length} lines!`);
+      } else {
+        response = await axios.post('/api/songs', {
+          title: formData.title,
+          artist: formData.artist,
+          lyrics: lyricsArray,
+          youtubeUrl: formData.youtubeUrl,
+          spotifyUrl: formData.spotifyUrl,
+          difficulty: formData.difficulty
+        });
+        setSuccess(`Song added successfully with ${lyricsArray.length} lines!`);
+      }
 
       console.log('Song saved:', response.data);
-      setSuccess(`Song added successfully with ${lyricsArray.length} lines!`);
       setTimeout(() => {
         navigate('/');
-      }, 2000);
+      }, 1400);
     } catch (err) {
       console.error('Error saving song:', err);
-      setError('Failed to add song. Please try again.');
+      setError('Failed to save song. Please try again.');
       setLoading(false);
     }
   };
+
+  // If songId param present, load song for editing
+  useEffect(() => {
+    const loadSong = async () => {
+      if (!songId) return;
+      setIsEditMode(true);
+      try {
+        const resp = await axios.get(`/api/songs/${songId}`);
+        const song = resp.data;
+        setFormData({
+          title: song.title || '',
+          artist: song.artist || '',
+          lyrics: Array.isArray(song.lyrics) ? song.lyrics.join('\n') : (song.lyrics || ''),
+          youtubeUrl: song.youtubeUrl || '',
+          spotifyUrl: song.spotifyUrl || '',
+          difficulty: song.difficulty || 'medium'
+        });
+      } catch (err) {
+        console.error('Failed to load song for editing:', err);
+        setError('Failed to load song for editing');
+      }
+    };
+
+    loadSong();
+  }, [songId]);
 
   return (
     <div className="container add-song-container">

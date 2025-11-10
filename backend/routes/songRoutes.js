@@ -165,4 +165,33 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+// Edit/Update a song
+router.put('/:id', async (req, res) => {
+  try {
+    const song = await Song.findById(req.params.id);
+    if (!song) {
+      return res.status(404).json({ message: 'Song not found' });
+    }
+
+    // If lyrics provided, validate it's an array with at least 3 lines
+    if (req.body.lyrics) {
+      if (!Array.isArray(req.body.lyrics) || req.body.lyrics.length < 3) {
+        return res.status(400).json({ message: 'Lyrics must be an array with at least 3 lines' });
+      }
+      song.lyrics = req.body.lyrics;
+    }
+
+    if (req.body.title) song.title = req.body.title;
+    if (req.body.artist) song.artist = req.body.artist;
+    song.youtubeUrl = req.body.youtubeUrl || song.youtubeUrl || '';
+    song.spotifyUrl = req.body.spotifyUrl || song.spotifyUrl || '';
+    song.difficulty = req.body.difficulty || song.difficulty || 'medium';
+
+    const updated = await song.save();
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 module.exports = router;

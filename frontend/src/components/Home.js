@@ -71,6 +71,31 @@ function Home() {
               <span className={`difficulty-badge difficulty-${song.difficulty}`}>
                 {song.difficulty.toUpperCase()}
               </span>
+
+              <div className="card-actions">
+                <button
+                  className="btn btn-small btn-secondary"
+                  onClick={(e) => { e.stopPropagation(); navigate(`/add-song/${song._id}`); }}
+                >
+                  ✏️ Edit
+                </button>
+                <button
+                  className="btn btn-small btn-danger"
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    if (!window.confirm('Delete this song? This cannot be undone.')) return;
+                    try {
+                      await axios.delete(`/api/songs/${song._id}`);
+                      // remove from list locally
+                      setSongs(prev => prev.filter(s => s._id !== song._id));
+                    } catch (err) {
+                      setError('Failed to delete song.');
+                    }
+                  }}
+                >
+                  🗑️ Delete
+                </button>
+              </div>
             </div>
           ))
         )}

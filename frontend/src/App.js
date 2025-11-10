@@ -14,6 +14,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/game/:songId" element={<Game />} />
           <Route path="/add-song" element={<AddSong />} />
+          <Route path="/add-song/:id" element={<AddSong />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
         </Routes>
       </div>
